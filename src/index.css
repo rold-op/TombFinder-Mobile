@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    font-family: var(--font-sans);
+    box-sizing: border-box;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #191919;
+  color: #ebebeb;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==================== UNIFIED MATCHING SYSTEM ICON COLOR ==================== */
+:root {
+  /* Crisp System UI Blue in Light Mode — Perfect visibility and 5.1:1 contrast on white/neutral light surfaces */
+  --system-icon-color: #2563eb;
+}
+
+html.dark {
+  /* Luminous Sky Blue in Dark Mode — Highly vivid and 9.5:1 contrast on #191919/#202020 dark surfaces */
+  --system-icon-color: #60a5fa;
+}
+
+/* Unified Icon Color Across Entire Interface in Light Mode and Dark Mode */
+svg.lucide:not([data-preserve-color]) {
+  color: var(--system-icon-color) !important;
+  stroke: var(--system-icon-color) !important;
+}
+
+/* Solid Action Buttons with colored backgrounds must have crisp white icons for clear contrast */
+button.bg-\[\#2563eb\] svg.lucide,
+button.bg-\[\#2383e2\] svg.lucide,
+button.bg-blue-600 svg.lucide,
+button.bg-blue-500 svg.lucide,
+a.bg-\[\#2563eb\] svg.lucide,
+a.bg-\[\#2383e2\] svg.lucide,
+a.bg-blue-600 svg.lucide,
+button.bg-\[\#1d4ed8\] svg.lucide,
+button.bg-\[\#1b6ec2\] svg.lucide,
+.bg-\[\#2563eb\] > svg.lucide,
+.bg-\[\#2383e2\] > svg.lucide,
+.bg-blue-600 > svg.lucide,
+.bg-blue-500 > svg.lucide,
+[data-icon="white"] svg.lucide,
+svg.lucide[data-icon="white"] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* ==================== GLOBAL BUTTON STYLING (REMOVE ALL STROKE OUTLINES) ==================== */
+button,
+[role="button"],
+.btn {
+  border-width: 0 !important;
+  border-style: none !important;
+  outline: none !important;
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 1rem);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ==================== APPLE-INSPIRED MOTION & TACTILE PHYSICS ==================== */
+:root {
+  /* Apple Standard Sheet & Modal presentation curve */
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Apple Fluid Spring (Snappy, non-oscillating critically damped) */
+  --ios-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Apple Micro-Press Feedback curve */
+  --ios-press: cubic-bezier(0.2, 0, 0, 1);
+  --spring-bounce: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Apple Native Tactile Depress for Buttons & Pills */
+.ios-press {
+  transition: transform 0.14s var(--ios-press), opacity 0.14s ease, filter 0.14s ease !important;
+  will-change: transform;
+}
+.ios-press:active {
+  transform: scale(0.96) !important;
+  opacity: 0.88;
+}
+
+/* Apple Table Cell & Card Subtle Press */
+.ios-card {
+  transition: transform 0.18s var(--ios-spring), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+  will-change: transform;
+}
+.ios-card:active {
+  transform: scale(0.985) !important;
+}
+
+/* iOS Smooth View / Tab Transition */
+@keyframes ios-view-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-ios-view {
+  animation: ios-view-enter 0.22s var(--ios-spring) both;
+}
+
+/* iOS Sheet Slide-Up Presentation */
+@keyframes ios-sheet-enter {
+  0% {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-ios-sheet {
+  animation: ios-sheet-enter 0.32s var(--ios-ease) both;
+  will-change: transform;
+}
+
+/* iOS Alert / Dialog Pop-in Presentation */
+@keyframes ios-alert-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-ios-alert {
+  animation: ios-alert-enter 0.22s var(--ios-spring) both;
+  will-change: transform, opacity;
+}
+
+/* iOS Backdrop Fade */
+@keyframes ios-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.animate-ios-fade {
+  animation: ios-fade-in 0.22s ease-out both;
+}
+
+/* iOS Cascading Row Stagger */
+@keyframes ios-row-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-ios-row {
+  animation: ios-row-enter 0.26s var(--ios-spring) both;
+}
+
+/* Apple Icon Pop / State Change */
+@keyframes ios-icon-pop {
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.animate-ios-pop {
+  animation: ios-icon-pop 0.24s var(--ios-spring) both;
+}
+
+/* Apple Segmented Control / Tab Switcher feel */
+.ios-tab-item {
+  transition: transform 0.16s var(--ios-spring), color 0.16s ease !important;
+}
+.ios-tab-item:active {
+  transform: scale(0.91);
+}
+
+/* Toggle Switches with Apple HIG Dynamics */
+[role="switch"],
+button[role="switch"] {
+  transition: background-color 0.25s var(--ios-spring), transform 0.16s var(--ios-spring) !important;
+}
+[role="switch"]:active,
+button[role="switch"]:active {
+  transform: scale(0.95) !important;
+}
+
+/* Switch thumb fluid glide */
+[role="switch"] > span,
+button[role="switch"] > span {
+  transition: transform 0.28s var(--ios-spring), width 0.16s ease, background-color 0.2s ease !important;
+}
+[role="switch"]:active > span,
+button[role="switch"]:active > span {
+  width: 1.25rem !important;
+}
+
+/* Tactile toggle buttons and interactive pills */
+.bouncy-toggle,
+button[data-toggle="true"] {
+  transition: transform 0.16s var(--ios-spring), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.bouncy-toggle:active,
+button[data-toggle="true"]:active {
+  transform: scale(0.94) !important;
+}
+
+.animate-bouncy-pop {
+  animation: ios-icon-pop 0.26s var(--ios-spring) forwards;
+}
+
+/* ==================== MICRO-INTERACTION POPUP & CHECKMARK ANIMATIONS ==================== */
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dashoffset: 26;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    stroke-dasharray: 26;
+    opacity: 1;
+  }
+}
+
+/* Left-to-Right directional entrance animation */
+@keyframes checkmarkLeftToRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(3px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-checkmark-ltr {
+  animation: checkmarkLeftToRight 0.42s var(--ios-spring) forwards;
+}
+
+.animate-checkmark-draw {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  animation: checkmarkDraw 0.48s 0.12s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+/* Success popup enter */
+@keyframes popupMicroEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-popup-micro {
+  animation: popupMicroEnter 0.28s var(--ios-spring) forwards;
+}

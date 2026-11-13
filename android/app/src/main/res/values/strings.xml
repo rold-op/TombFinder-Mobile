@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TombFinder Mobile</string>
+    <string name="title_activity_main">TombFinder Mobile</string>
+    <string name="package_name">com.tombfinder.mobile</string>
+    <string name="custom_url_scheme">com.tombfinder.mobile</string>
+</resources>
