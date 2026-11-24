@@ -3,9 +3,9 @@
   "name": "TombFinder Cemetery Field & Visitor Mobile App",
   "icons": [
     {
-      "src": "/assets/aistudio/logo_71a597d5.svg",
-      "type": "image/svg+xml",
-      "sizes": "any"
+      "src": "/app-logo.png",
+      "type": "image/png",
+      "sizes": "512x512"
     }
   ],
   "start_url": "/",

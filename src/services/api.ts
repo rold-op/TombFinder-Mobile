@@ -1,7 +1,31 @@
 import { DeceasedRecord, CemeteryPlot, OCRAnalysisResult } from '../types';
 
 const STORAGE_KEY_SERVER_URL = 'tombfinder_server_url';
-export const DEFAULT_HOST_SERVER_URL = 'http://192.168.1.3:3000';
+const STORAGE_KEY_AUTH_TOKEN = 'tombfinder_auth_token';
+export const DEFAULT_HOST_SERVER_URL =
+  ((import.meta as any).env?.VITE_API_BASE_URL || '').trim() || 'http://192.168.1.10:3000';
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY_AUTH_TOKEN);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(STORAGE_KEY_AUTH_TOKEN, token);
+    else localStorage.removeItem(STORAGE_KEY_AUTH_TOKEN);
+  } catch {}
+}
+
+function authJsonHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getAuthToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
 
 export function getServerUrl(): string {
   // If running on Vite dev server (port 5173), return empty string so calls go through Vite's proxy directly
@@ -150,7 +174,7 @@ export async function uploadOcrImage(
 ): Promise<OCRAnalysisResult> {
   const res = await fetch(buildApiUrl('/api/ocr/upload'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authJsonHeaders(),
     body: JSON.stringify({
       filename,
       image_data_url: imageDataUrl,
@@ -199,7 +223,7 @@ export async function verifyAndPublishRecord(payload: {
 }): Promise<DeceasedRecord> {
   const res = await fetch(buildApiUrl('/api/ocr/verify'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authJsonHeaders(),
     body: JSON.stringify(payload)
   });
   if (!res.ok) {
@@ -222,7 +246,7 @@ export async function updateOcrTaskDraft(taskId: number, payload: {
 }): Promise<any> {
   const res = await fetch(buildApiUrl(`/api/ocr/tasks/${taskId}`), {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authJsonHeaders(),
     body: JSON.stringify(payload)
   });
   if (!res.ok) {
@@ -251,10 +275,15 @@ export async function authenticateStaff(
     clearTimeout(timeout);
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
+      if (data.token) setAuthToken(data.token);
+      if (data.token) setAuthToken(data.token);
       return { success: true, user: data.user };
     }
+    if (data.error) {
+      return { success: false, error: data.error };
+    }
   } catch {
-    // If auth endpoint errored, try checking /api/users or local storage
+    // Fallback to offline cache if server is unreachable
   }
 
   // 2. Check local offline registered accounts (offline-first for newly created accounts)
@@ -274,33 +303,6 @@ export async function authenticateStaff(
       }
     }
   } catch {}
-
-  // 3. Fallback to /api/users directory check
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    const usersRes = await fetch(buildApiUrl('/api/users'), { signal: controller.signal });
-    clearTimeout(timeout);
-    if (usersRes.ok) {
-      const uData = await usersRes.json();
-      const usersList: any[] = uData.users || [];
-      const matched = usersList.find(
-        u => (
-          u.email?.toLowerCase() === cleanId ||
-          u.name?.toLowerCase() === cleanId ||
-          u.username?.toLowerCase() === cleanId
-        ) && u.password === password
-      );
-      if (matched) {
-        if (matched.status === 'Suspended') {
-          return { success: false, error: 'This account has been suspended.' };
-        }
-        return { success: true, user: matched };
-      }
-    }
-  } catch {
-    // Fallback error
-  }
 
   return { success: false, error: 'Account not found or password incorrect.' };
 }
@@ -346,6 +348,7 @@ export async function registerUser(params: {
     clearTimeout(timeout);
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
+      if (data.token) setAuthToken(data.token);
       // Also cache locally for offline login
       try {
         const localUsers = JSON.parse(localStorage.getItem('tombfinder_local_users') || '[]');

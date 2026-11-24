@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, Server, RefreshCw } from 'lucide-react';
+import { X, Server, RefreshCw, FileText, ShieldCheck } from 'lucide-react';
 import { ThemeMode } from '../types';
 import { checkServerHealth } from '../services/api';
+import { LegalModal, LegalDocType } from './LegalModal';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [inputUrl, setInputUrl] = useState(currentServerUrl);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
 
   const isDark =
     theme === 'dark' ||
@@ -113,14 +115,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  const defaultUrl = 'http://192.168.1.13:3000';
+                  const defaultUrl = 'http://192.168.1.10:3000';
                   setInputUrl(defaultUrl);
                   if (onSaveServerUrl) onSaveServerUrl(defaultUrl);
                   handleTestConnection(defaultUrl);
                 }}
                 className="text-[11px] text-blue-600 dark:text-blue-400 font-medium underline cursor-pointer"
               >
-                Set to 192.168.1.13:3000
+                Set to 192.168.1.10:3000
               </button>
               <button
                 type="button"
@@ -146,7 +148,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="text-xs font-semibold text-[#0f172a] dark:text-[#ebebeb]">
             Display Appearance
           </div>
-          <div className="p-1 rounded-xl bg-slate-100 dark:bg-[#28282b] border border-slate-200 dark:border-[#333338] grid grid-cols-2 gap-1.5">
+          <div className="p-1 rounded-xl bg-slate-100 dark:bg-[#28282b] border border-slate-200 dark:border-[#333338] grid grid-cols-2 gap-1">
             <button
               type="button"
               onClick={() => onChangeTheme('light')}
@@ -173,6 +175,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         </div>
 
+        {/* Legal & Policies Section */}
+        <div className="space-y-2">
+          <div className="text-xs font-semibold text-[#0f172a] dark:text-[#ebebeb]">
+            Legal &amp; Policies
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setLegalDoc('terms')}
+              className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#262629] dark:hover:bg-[#2e2e32] text-[#0f172a] dark:text-[#ebebeb] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ios-press"
+            >
+              <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Terms</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDoc('privacy')}
+              className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-[#262629] dark:hover:bg-[#2e2e32] text-[#0f172a] dark:text-[#ebebeb] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ios-press"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Privacy Policy</span>
+            </button>
+          </div>
+        </div>
+
         <button
           onClick={onClose}
           className="w-full py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-xs shadow-xs ios-press cursor-pointer transition-colors"
@@ -180,6 +207,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           Done
         </button>
       </div>
+
+      <LegalModal
+        isOpen={legalDoc !== null}
+        activeDoc={legalDoc || 'terms'}
+        onChangeDoc={setLegalDoc}
+        onClose={() => setLegalDoc(null)}
+      />
     </div>
   );
 };

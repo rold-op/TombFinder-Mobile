@@ -27,6 +27,11 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Title + live connection indicator */}
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-2">
+          <img
+            src="/app-logo.png"
+            alt="TombFinder"
+            className="w-6 h-6 rounded-lg object-contain shrink-0"
+          />
           <span className="font-bold text-[16px] tracking-tight text-slate-900 dark:text-[#ebebeb] leading-tight">
             TombFinder
           </span>

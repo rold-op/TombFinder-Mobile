@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { authenticateStaff, registerUser } from '../services/api';
 import { SuccessFeedbackModal } from './SuccessFeedbackModal';
+import { LegalModal, LegalDocType } from './LegalModal';
 
 export type AuthScreenMode = 'welcome' | 'signup' | 'login';
 
@@ -38,6 +39,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [signupUsername, setSignupUsername] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
 
   // Automatically generate username: firstname.lastname (all lowercase, zero spaces, single period)
   const formatUsername = (first: string, last: string): string => {
@@ -196,10 +198,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         {/* ===================== VIEW 1: WELCOME SCREEN ===================== */}
         {mode === 'welcome' && (
           <div className="text-center space-y-7 animate-popup-micro">
-            {/* App Emblem / Logo - Flat Solid Contrast */}
-            <div className="mx-auto w-20 h-20 rounded-3xl bg-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/20 border border-blue-400/30">
-              <Sparkles className="w-10 h-10" />
-            </div>
+            {/* App Emblem / Logo */}
+            <img
+              src="/app-logo.png"
+              alt="TombFinder Logo"
+              className="mx-auto w-20 h-20 rounded-2xl object-contain shadow-lg shadow-blue-500/20"
+            />
 
             {/* Title & Tagline - Nationwide Rebranding */}
             <div className="space-y-2">
@@ -549,10 +553,37 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         )}
       </div>
 
-      {/* Footer Info - Nationwide Scope */}
-      <div className="relative z-10 text-center text-[10px] text-slate-400 dark:text-zinc-500 font-medium">
-        Philippine Memorial Registry & Geospatial Navigation System • v2.0
+      {/* Footer Info & Legal Links */}
+      <div className="relative z-10 text-center space-y-1.5 text-[11px] text-slate-400 dark:text-zinc-500 font-medium">
+        <div>
+          By continuing, you agree to the{' '}
+          <button
+            type="button"
+            onClick={() => setLegalDoc('terms')}
+            className="underline text-slate-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 bg-transparent p-0 cursor-pointer"
+          >
+            Terms &amp; Conditions
+          </button>{' '}
+          and{' '}
+          <button
+            type="button"
+            onClick={() => setLegalDoc('privacy')}
+            className="underline text-slate-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 bg-transparent p-0 cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+        </div>
+        <div className="text-[10px]">
+          Philippine Memorial Registry &amp; Geospatial Navigation System • v2.0
+        </div>
       </div>
+
+      <LegalModal
+        isOpen={legalDoc !== null}
+        activeDoc={legalDoc || 'terms'}
+        onChangeDoc={setLegalDoc}
+        onClose={() => setLegalDoc(null)}
+      />
 
       {/* Registration Success Modal with Left-to-Right Animated Checkmark and 3-second Auto Delay */}
       <SuccessFeedbackModal

@@ -10,3 +10,7 @@ android/app/build/
 android/build/
 android/.gradle/
 android/local.properties
+
+*.keystore
+*.jks
+android/keystore.properties
