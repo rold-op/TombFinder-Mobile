@@ -517,8 +517,13 @@ export const RecordsSearch: React.FC<RecordsSearchProps> = ({
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm text-slate-900 dark:text-[#ebebeb] truncate">
-                      {rec.full_name}
+                    <h3 className="font-semibold text-sm text-slate-900 dark:text-[#ebebeb] truncate flex items-center gap-1.5">
+                      {rec.prefix && (
+                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-semibold shrink-0">
+                          {rec.prefix}
+                        </span>
+                      )}
+                      <span className="truncate">{rec.full_name}</span>
                     </h3>
 
                     <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#9b9a97] mt-0.5">

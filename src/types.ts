@@ -3,6 +3,7 @@ export type ThemeMode = 'dark' | 'light' | 'system';
 export interface DeceasedRecord {
   id: number;
   full_name: string;
+  prefix?: string;
   first_name?: string;
   surname?: string;
   middle_initial?: string;

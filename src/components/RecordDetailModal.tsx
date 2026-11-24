@@ -76,9 +76,16 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({
         <div className="pt-3.5 space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-[#3b82f6]">
-                In Loving Memory
-              </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-[#3b82f6]">
+                  In Loving Memory
+                </span>
+                {record.prefix && (
+                  <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-semibold">
+                    {record.prefix}
+                  </span>
+                )}
+              </div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-[#ebebeb] mt-0.5 truncate">
                 {record.full_name}
               </h2>
