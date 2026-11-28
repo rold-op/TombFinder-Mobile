@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Compass, Navigation, Layers, MapPin, X, ChevronLeft, Route, Eye, Loader2, ArrowLeft } from 'lucide-react';
+import { Compass, Navigation, Layers, MapPin, X, ChevronLeft, Route, ArrowLeft } from 'lucide-react';
 import { CemeteryPlot, DeceasedRecord } from '../types';
 import { getCemeteryPlots } from '../services/api';
-import { StreetViewModal } from './StreetViewModal';
-import { searchTokenlessStreetView, StreetViewPhoto } from '../services/streetView';
-import { searchNearestMapillary, getMapillaryToken, MapillaryImage } from '../services/mapillary';
 
 // Philippines Geographic Center fallback coordinates
 const DEFAULT_CEMETERY_COORDS: [number, number] = [12.8797, 121.7740];
@@ -131,69 +128,6 @@ export const CemeteryMap: React.FC<CemeteryMapProps> = ({
   const [isLocating, setIsLocating] = useState(false);
   const [isSatellite, setIsSatellite] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-
-  // Street View State (Mapillary 360° + Open-Source Fallbacks)
-  const [isSearchingStreetView, setIsSearchingStreetView] = useState(false);
-  const [mapillaryImage, setMapillaryImage] = useState<MapillaryImage | null>(null);
-  const [streetViewPhotos, setStreetViewPhotos] = useState<StreetViewPhoto[]>([]);
-  const [streetViewModalOpen, setStreetViewModalOpen] = useState(false);
-  const [streetViewLocationLabel, setStreetViewLocationLabel] = useState<string>('');
-  const [streetViewRadius, setStreetViewRadius] = useState<number>(100);
-
-  const handleOpenStreetView = async () => {
-    let lat: number | null = null;
-    let lng: number | null = null;
-    let label = 'Map Location';
-
-    if (selectedPlot && Number.isFinite(selectedPlot.latitude) && Number.isFinite(selectedPlot.longitude)) {
-      lat = selectedPlot.latitude;
-      lng = selectedPlot.longitude;
-      label = selectedPlot.occupant_name || (selectedPlot.id ? `Plot #${selectedPlot.id}` : 'Memorial Location');
-    } else if (targetRecord && Number.isFinite(targetRecord.latitude) && Number.isFinite(targetRecord.longitude)) {
-      lat = targetRecord.latitude;
-      lng = targetRecord.longitude;
-      label = targetRecord.full_name;
-    } else if (userLocation) {
-      lat = userLocation.lat;
-      lng = userLocation.lng;
-      label = 'Current GPS Position';
-    } else if (mapRef.current) {
-      const center = mapRef.current.getCenter();
-      lat = center.lat;
-      lng = center.lng;
-      label = `Map Center (${lat.toFixed(4)}°, ${lng.toFixed(4)}°)`;
-    }
-
-    if (lat === null || lng === null) {
-      setNotice('Please select a memorial plot or locate your position on the map.');
-      return;
-    }
-
-    setIsSearchingStreetView(true);
-    try {
-      const [mapillaryRes, tokenlessRes] = await Promise.allSettled([
-        searchNearestMapillary(lat, lng, 250),
-        searchTokenlessStreetView(lat, lng, 100)
-      ]);
-
-      const mapillaryData = mapillaryRes.status === 'fulfilled' ? mapillaryRes.value : null;
-      const tokenlessData = tokenlessRes.status === 'fulfilled' ? tokenlessRes.value : null;
-
-      setMapillaryImage(mapillaryData?.selectedImage || null);
-      setStreetViewPhotos(tokenlessData?.photos || []);
-      setStreetViewLocationLabel(label);
-      setStreetViewRadius(tokenlessData?.radiusUsedMeters || 100);
-      setStreetViewModalOpen(true);
-    } catch (err: any) {
-      setMapillaryImage(null);
-      setStreetViewPhotos([]);
-      setStreetViewLocationLabel(label);
-      setStreetViewRadius(100);
-      setStreetViewModalOpen(true);
-    } finally {
-      setIsSearchingStreetView(false);
-    }
-  };
 
   // Helper to place user/calibration marker on map and fly to it
   const placeUserPin = (latitude: number, longitude: number, accuracy: number, label: string) => {
@@ -731,21 +665,6 @@ export const CemeteryMap: React.FC<CemeteryMapProps> = ({
               )}
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={handleOpenStreetView}
-            disabled={isSearchingStreetView}
-            className="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-60"
-            title="Open Tokenless Street View"
-          >
-            {isSearchingStreetView ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Eye className="w-3.5 h-3.5" />
-            )}
-            <span>Street View</span>
-          </button>
         </div>
       </div>
 
@@ -753,22 +672,6 @@ export const CemeteryMap: React.FC<CemeteryMapProps> = ({
       <div className="flex-1 rounded-2xl bg-[#191919] relative overflow-hidden shadow-inner flex flex-col">
         {/* Leaflet Map Div */}
         <div ref={mapContainerRef} className="w-full h-full min-h-[320px] z-10" />
-
-        {/* Map Overlays: Street View Button */}
-        <button
-          type="button"
-          onClick={handleOpenStreetView}
-          disabled={isSearchingStreetView}
-          className="absolute bottom-12 left-3 z-20 px-3 py-1.5 rounded-xl bg-white/95 dark:bg-[#202020]/95 backdrop-blur-md text-[11px] font-bold text-slate-800 dark:text-[#ebebeb] hover:bg-slate-100 dark:hover:bg-[#262626] flex items-center gap-1.5 shadow-md ios-press cursor-pointer disabled:opacity-60"
-          title="Open Tokenless Street View"
-        >
-          {isSearchingStreetView ? (
-            <Loader2 className="w-3.5 h-3.5 text-blue-600 dark:text-[#3b82f6] animate-spin" />
-          ) : (
-            <Eye className="w-3.5 h-3.5 text-blue-600 dark:text-[#3b82f6]" />
-          )}
-          <span>{isSearchingStreetView ? 'Searching...' : 'Street View'}</span>
-        </button>
 
         {/* Map Overlays: Map Style Switcher (2D Street / Satellite) */}
         <button
@@ -845,36 +748,13 @@ export const CemeteryMap: React.FC<CemeteryMapProps> = ({
             </div>
           )}
 
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a2a2a] flex items-center justify-between">
-            <button
-              onClick={handleOpenStreetView}
-              disabled={isSearchingStreetView}
-              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60"
-            >
-              {isSearchingStreetView ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
-              ) : (
-                <Eye className="w-3 h-3" />
-              )}
-              <span>Street View</span>
-            </button>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a2a2a] flex items-center justify-end">
             <span className="text-[10px] text-slate-400 dark:text-zinc-500">
               Plot #{selectedPlot.id || selectedPlot.record_id || 'N/A'}
             </span>
           </div>
         </div>
       )}
-
-      {/* 360° Mapillary & Street View Interactive Viewer Modal */}
-      <StreetViewModal
-        isOpen={streetViewModalOpen}
-        onClose={() => setStreetViewModalOpen(false)}
-        photos={streetViewPhotos}
-        mapillaryImage={mapillaryImage}
-        mapillaryToken={getMapillaryToken()}
-        locationLabel={streetViewLocationLabel}
-        radiusUsedMeters={streetViewRadius}
-      />
     </div>
   );
 };
