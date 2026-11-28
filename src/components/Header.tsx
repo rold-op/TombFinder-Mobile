@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { User, LogIn, Settings, Shield } from 'lucide-react';
+import { User, LogIn, Settings } from 'lucide-react';
 import { resolveImageUrl } from '../services/api';
 
 interface HeaderProps {
@@ -38,29 +38,23 @@ export const Header: React.FC<HeaderProps> = ({
         </span>
       </div>
 
-      {/* Balanced User Profile + Role Badge & Settings Button */}
+      {/* Profile Picture Only & Settings Button */}
       <div className="flex items-center gap-1.5 shrink-0">
         {currentUser ? (
-          <div className="h-8 flex items-center gap-1.5 pl-1.5 pr-2 rounded-xl bg-slate-100/90 dark:bg-white/10 border border-slate-200/70 dark:border-white/10">
-            <div className="w-5 h-5 rounded-full overflow-hidden bg-blue-500/10 flex items-center justify-center shrink-0">
-              {avatarSrc && !avatarFailed ? (
-                <img
-                  src={avatarSrc}
-                  alt={currentUser.name || 'Profile'}
-                  onError={() => setAvatarFailed(true)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <User className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              )}
-            </div>
-            <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-100 max-w-[76px] truncate leading-none">
-              {currentUser.name ? currentUser.name.split(' ')[0] : currentUser.username || 'User'}
-            </span>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10px] font-semibold whitespace-nowrap leading-none">
-              <Shield className="w-2.5 h-2.5 shrink-0" />
-              <span>{currentUser.role || 'Member'}</span>
-            </span>
+          <div
+            className="w-8 h-8 rounded-full overflow-hidden bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0"
+            title={currentUser.name || currentUser.username || 'Profile'}
+          >
+            {avatarSrc && !avatarFailed ? (
+              <img
+                src={avatarSrc}
+                alt={currentUser.name || 'Profile'}
+                onError={() => setAvatarFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            )}
           </div>
         ) : (
           onOpenAuth && (

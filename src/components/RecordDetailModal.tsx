@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Calendar, MapPin, Navigation, Heart, Shield, LogIn } from 'lucide-react';
 import { DeceasedRecord } from '../types';
+import { resolveImageUrl } from '../services/api';
 
 interface RecordDetailModalProps {
   record: DeceasedRecord | null;
@@ -21,7 +22,17 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({
   isGuest = false,
   onRequireAuth
 }) => {
+  const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [record?.id, record?.tombstone_image_url]);
+
   if (!record) return null;
+
+  const resolvedTombImage = record.tombstone_image_url
+    ? resolveImageUrl(record.tombstone_image_url)
+    : '';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none animate-in fade-in duration-200">
@@ -43,10 +54,11 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({
 
         {/* Hero Photo / Avatar */}
         <div className="mt-3.5 relative aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-[#121212] border border-slate-200 dark:border-[#2a2a2a] flex items-center justify-center">
-          {record.tombstone_image_url ? (
+          {resolvedTombImage && !imageError ? (
             <img
-              src={record.tombstone_image_url}
+              src={resolvedTombImage}
               alt={record.full_name}
+              onError={() => setImageError(true)}
               className="w-full h-full object-cover"
             />
           ) : (
