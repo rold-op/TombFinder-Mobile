@@ -394,3 +394,36 @@ export async function registerUser(params: {
     return { success: false, error: err.message || 'Registration failed.' };
   }
 }
+
+/**
+ * Syncs the logged-in user's Websystem profile (avatar_url, name, role, status)
+ * so profile picture changes made on the web dashboard reflect on mobile.
+ */
+export async function syncCurrentUserProfile(currentUser: any): Promise<any | null> {
+  if (!currentUser) return null;
+  try {
+    const res = await fetch(buildApiUrl('/api/users'));
+    if (!res.ok) return null;
+    const data = await res.json();
+    const users: any[] = Array.isArray(data?.users) ? data.users : [];
+    const match = users.find(
+      u =>
+        (currentUser.id != null && u.id === currentUser.id) ||
+        (currentUser.email && u.email?.toLowerCase() === String(currentUser.email).toLowerCase()) ||
+        (currentUser.username && u.email?.toLowerCase() === String(currentUser.username).toLowerCase()) ||
+        (currentUser.name && u.name?.toLowerCase() === String(currentUser.name).toLowerCase())
+    );
+    if (!match) return null;
+    return {
+      ...currentUser,
+      id: match.id ?? currentUser.id,
+      name: match.name || currentUser.name,
+      email: match.email || currentUser.email,
+      role: match.role || currentUser.role,
+      status: match.status || currentUser.status,
+      avatar_url: match.avatar_url ?? currentUser.avatar_url ?? ''
+    };
+  } catch {
+    return null;
+  }
+}

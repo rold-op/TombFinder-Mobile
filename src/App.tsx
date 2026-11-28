@@ -10,7 +10,7 @@ import { TombstoneScanner } from './components/TombstoneScanner';
 import { OfflineScansQueue } from './components/OfflineScansQueue';
 import { SettingsModal } from './components/SettingsModal';
 import { AuthScreen } from './components/AuthScreen';
-import { getServerUrl, checkServerHealth, setServerUrl } from './services/api';
+import { getServerUrl, checkServerHealth, setServerUrl, syncCurrentUserProfile } from './services/api';
 import { getOfflineScans } from './services/offlineQueue';
 
 const STORAGE_KEY_AUTH_USER = 'tombfinder_current_user';
@@ -110,12 +110,24 @@ export function App() {
     localStorage.setItem('tombfinder_mobile_theme', newTheme);
   };
 
-  // Ping server health
+  // Ping server health & sync Websystem account profile (including avatar_url)
   const pingServer = async () => {
     const res = await checkServerHealth();
     setIsOnline(res.ok);
     setLatencyMs(res.latencyMs);
     setServerUrlState(getServerUrl());
+    if (res.ok) {
+      setCurrentUser((prev: any) => {
+        if (!prev) return prev;
+        syncCurrentUserProfile(prev).then(synced => {
+          if (synced && (synced.avatar_url !== prev.avatar_url || synced.name !== prev.name || synced.role !== prev.role)) {
+            setCurrentUser(synced);
+            localStorage.setItem(STORAGE_KEY_AUTH_USER, JSON.stringify(synced));
+          }
+        });
+        return prev;
+      });
+    }
   };
 
   const updateQueueCount = () => {
@@ -302,13 +314,17 @@ export function App() {
         onRequireAuth={() => setShowAuthModal(true)}
       />
 
-      {/* Theme, Server & Mapillary Token Settings Modal */}
+      {/* Theme, Server & Account Settings Modal */}
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         theme={theme}
         onChangeTheme={handleThemeChange}
         currentServerUrl={serverUrl}
+        isOnline={isOnline}
+        latencyMs={latencyMs}
+        currentUser={currentUser}
+        onLogout={handleLogout}
         onSaveServerUrl={url => {
           setServerUrl(url);
           setServerUrlState(url);

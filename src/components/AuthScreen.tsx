@@ -180,17 +180,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         ) : (
           <div />
         )}
-
-        <div className="flex items-center gap-2">
-          <div
-            className={`w-2 h-2 rounded-full ${
-              isOnline ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50' : 'bg-rose-500 shadow-xs shadow-rose-500/50'
-            }`}
-          />
-          <span className={`text-[11px] font-semibold ${isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-            {isOnline ? 'Online' : 'Offline'}
-          </span>
-        </div>
       </div>
 
       {/* Main Content Area */}
